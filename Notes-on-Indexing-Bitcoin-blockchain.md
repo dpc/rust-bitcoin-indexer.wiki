@@ -147,7 +147,7 @@ CREATE TABLE IF NOT EXISTS inputs (
 
 In *truncating protocol* it's possible to query eg. balance of the address by:
 
-```
+```sql
 SELECT address, SUM(
     CASE WHEN inputs.output_id IS NULL THEN value ELSE 0 END
   ) AS value
@@ -183,7 +183,7 @@ The core indexer is just a very tiny bit of glue between two parts: `Prefetcher`
 `Prefetcher` takes an object implementing an [`Rpc` type](https://github.com/dpc/rust-bitcoin-indexer/blob/ee8400bd2a5710cac09912b05f0f5510c284937c/src/lib.rs#L22)
 
 
-```
+```rust
 pub trait Rpc: Send + Sync {
     type Data: Send;
     type Id: Send + Eq + PartialEq + Display + Debug + Clone;
@@ -211,7 +211,7 @@ I picked Postgresql as a store for the indexed data. However, I'm trying to keep
 
 The whole `DataStore` is abstracted away behind a simple [`DataStore` trait/interface](https://github.com/dpc/rust-bitcoin-indexer/blob/8c2763fdc4b541f5ef90d1dc40b2925838cbd3d7/src/db.rs#L9).
 
-```
+```rust
 pub trait DataStore {
     // (...)
 
