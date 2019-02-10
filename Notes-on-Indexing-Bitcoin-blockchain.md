@@ -1,0 +1,238 @@
+Abstract: I've ventured on the quest of discovering the best way to Index a blockchain. Surprisingly little has been written about it, considering that it's a common task for any organization handling blockchain-based assets. It seems that currently, it's an area dominated by in-house built solutions, with very little knowledge sharing. In this post, I go over the problem, my ideas, discoveries, and experiences. I then describe the implementation that I've worked on while researching the subject: [`rust-bitcoin-indexer`](https://github.com/dpc/rust-bitcoin-indexer).
+
+I expect the reader to be familiar with at least the basics of Bitcoin/blockchain-based systems.
+
+Please note that this is not scientific research and only spare-time project. Feel free to contact me with comments: pointing out any mistakes and ideas for improvements.
+
+<!--more-->
+
+## Introduction to Indexing
+
+Why is Indexing needed? In short: Most business systems interacting with a blockchain need it to know what is going on the Blockchain, both historically and in real-time.
+
+A full node, like Bitcoin Core exposes a JSON-RPC interface, which allows querying for a state of the network, blocks, transactions, etc.
+
+While useful, a JSON-RPC interface quickly becomes insufficient. First, the node is mostly concerned with maintaining data necessary for handling network consensus and storing or processing anything else would be a "bloat". Because of this, the range of supported queries is narrow. There is also no event system - there's no way to register for a particularly interesting event and receive a callback when it happens. Also, most businesses have multiple customers, needs many, many addresses, performs many transactions and so on. Combined with a narrow set of queries supported, this quickly becomes too much for a node, or even a set of nodes to handle through JSON-RPC.
+
+The idea behind Indexing is to periodically pull the latest data from the node, and throw it into a database and/or event system. This enables:
+
+* scaling,
+* executing complex queries,
+* batch processing,
+* reacting to interesting events,
+
+which would otherwise be difficult or impossible.
+
+## Challenges for Indexing
+
+### Eventual consistency
+
+The core problem with Indexing is that it is **almost** like a ledger. Almost, because the latest history is not final. At least on Bitcoin-like blockchains, one or more last blocks can get orphaned (discarded) during reorg(-anization) because of alternative recent history (a fork in the chain) accumulating more PoW. On top of it, orphaned blocks can potentially become current again, theoretically even multiple times. While reorganizations are not common, short reorgs happen on a daily basis, and in some rare circumstances eg. on blockchains with lower mining power - they can span across hundreds of blocks.
+
+In short: Unlike eg. traditional financial systems, event history on a blockchain is not entirely final, but eventual: especially the most recent one. That's the reason for having to "wait for N confirmations" that users often experience.
+
+This makes indexing and designing APIs and systems working with indexed data quite challenging to build so it works correctly 100% of the time, in all circumstances.  
+
+### Performance
+
+Blockchains consist of the ever-growing whole history of every event that happened on the blockchain. For Bitcoin, this means around 250GB after 10 years. Some blockchains grow slower, some much faster. One way or another indexing must be able to keep up. On top of it, if the blockchain is indexed from the start, for the first time, it's going to take quite a bit of time. While this might be a one-time event, it's much more practical if it's a matter of hours and not weeks.
+
+### Complexity and errors
+
+Especially for blockchains supporting smart-contracts, the number of classes of events that can happen on the blockchain and be of interest for the user is endless and ever-growing. New contracts (or types of contracts!) are created, Hard Forks are introduced to change rules and data formats and so on.
+
+Main practical problems:
+
+* re-indexing historical data to include information that was not indexed before
+* fixing data that was indexed incorrectly
+
+## Thinking about the nature of blockchain
+
+## Blockchain is similar to a stack
+
+When explaining blockchain to newcomers, quite often it is compared to a linked list, because each new block contains hash the previous one, linking the whole blockchain, just like in the linked list data structure, each node contains a reference to the previous one.
+
+While this is one way to look at it, I think blockchain are more useful to be looked at a stack. In stacks, all the action happens on the top of the stack. Only two operations are supported: `pop` and push`. Each `push` buries the previous elements deeper and deeper.
+
+A blockchain can be thought as a Stack, with two operations:
+
+* `push` - just like on normal Stack
+* `replace` - replacing N last elements with different ones; which can be implemented as a combination of N `pop` and N `push` operations on a stack.
+
+There's no `pop` on the blockchain - blockchain can only grow. But the last `N` elements can be replaced.
+
+### Blockchain as an event stream
+
+One idea that I've started with was that a blockchain can be thought of as a stream of "block events": the first event is a genesis block, then each even can be either adding a new block (`push`), or replacing previous ones (`replace`)
+
+This is a very convenient way to think about it. It maps nicely in a lot of software architecture patterns: iterators, message passing, event sourcing, etc.
+
+I've found that Indexer can be architected as a pipeline processing block events:
+
+```
+Full node -> Fetcher -> DB -> API -> rest of the system -> potentially chained -> many times
+```
+
+*Full node* is the Bitcoin Core instance, *Fetcher* is component polling *Node* for updates. *DB* persists the content of the blocks for consumption and potentially exposes it via *API* to any bigger system. Variations of this pipeline are obviously possible.
+
+In such an architecture any time a change happens on the blockchain, it propagates through the pipeline through the pipeline.
+
+A single Block Event can be usually represented as a tuple of `(block height, block hash, some arbitrary data)`. The block data typically contains block content in some form.
+
+I've found two alternative ways to actually encode a stream of "block events". I've named them: *truncating protocol* and *canceling protocol*.
+
+### Truncating protocol
+
+The following is the sequence of block heights that is an example of "truncating protocol":
+
+```
+1, 2, 3, 4, 5, 3, 4, 5, 6, 4, 5, 6, 7, ...
+```
+
+Can you see where exactly reorgs occurred? After 5th block, there was 3-blocks deep reorg, replacing previous blocks at height 3, 4 and 5. After block at height 6, there was a reorg replacing blocks at height 4, 5 and 6.
+
+I named this a *truncating* protocol because if one was to store the blockchain state in array/vector, representing blockchain, any time a block event is received the array is to be truncated to the length equal to the height of the block. In other words: any time a block event height is lower than previously recorded, the blocks with higher or equal height are canceled.
+
+### Canceling protocol
+
+The same sequence of reorgs from the previous section can be encoded as follows:
+
+```
+1, 2, 3, 4, 5, 5, 4, 3, 3, 4, 5, 6, 6, 5, 4, 4, 5, 6, 7, ...
+```
+
+In this protocol, each element of the sequence maps closely to a `push` and `pop` operations from a stack. If the height is equal to the height of top element on the stack, this block is *canceled* (hence the name) and should be `pop`ed from the stack. Any time it is equal to the one of top element increased by 1, the new block is extending the blockchain should be `push`ed on the stack.
+
+### Comparing *canceling* and *truncating* protocols
+
+These two protocols can be employed in different situations. One application is storing blockchain as a ledger in a database. Another one is communication between two parts of the system: sender and receiver, where received are following events send by the sender.
+
+#### In communication
+
+In communication, the *truncating protocol* is generally more convenient for the sender, and more demanding for the receiver. The *canceling protocol* is the opposite: more difficult for the sender, but easier for the receiver.
+
+To make it more concrete: imagine that we have two parts of the system: sender, making block events available for a receiver. The receiver is responsible for calculating a balance for one address of its interest, by scanning each block event for updates.
+
+In *truncating protocol" the sender does not have to maintain any memory of previous blocks. It just generates new elements of the sequence as new blocks become available. When new block event extends the blockchain, the job the received is easy to: scan the block, potentially updating the balance. However, when reorg is signaled the receiver needs to undo whatever balance changes from the orphaned blocks. To do so it needs to either keep the history of previous blocks or be able to fetch them from somewhere.
+
+In *canceling protocol* the situation is the opposite: during reorg, it's the sender's job to send the content of each orphaned block to the receiver. So it has to be able to get them from somewhere: it's own or external store. The job of the receiver is always easy: the block content (extending or being canceled) is always available.
+
+Because of this asymmetry, I believe it's better to use *truncating protocol* when the events are streamed towards persistent storage (DB) and *canceling protocol* when events are streamed from the persistent storage, towards more reactive and limited parts of the pipeline.
+
+#### In the DB
+
+When storing the block data in some form of a database, it would be great to utilize the kind-of-immutable, kind-of-append-only nature of blockchains to its full potential. Using exclusively read and append-only operations can enable performance increase (eg. by utilizing append-only DB), easier backups and generally easier mental model.
+
+For benefits of immutable, append-only storage the *canceling protocol* seems perfect. It's entirely append-only. Eg. when storing transactions (or rather: outputs in UTXO), the `value` of canceling record can be stored as negative, making aggregate operations like `SUM(value)` work without any changes.
+
+The *truncating protocol* used as a way to store entries in a database fundamentally requires a mutation to mark orphaned blocks or deleting them completely. However, I've found it better at handling the UTXO set.
+
+If the outputs (creation of unspent output) and inputs (spending an output) are stored as follows:
+
+```
+CREATE TABLE IF NOT EXISTS outputs (
+  id BIGSERIAL NOT NULL UNIQUE PRIMARY KEY,
+  tx_id BIGINT NOT NULL,
+  tx_idx INT NOT NULL,
+  value BIGINT NOT NULL,
+  address TEXT,
+  coinbase BOOLEAN NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS inputs (
+  output_id BIGINT NOT NULL PRIMARY KEY,
+  tx_id BIGINT NOT NULL
+);
+```
+
+In *truncating protocol* it's possible to query eg. balance of the address by:
+
+```
+SELECT address, SUM(
+    CASE WHEN inputs.output_id IS NULL THEN value ELSE 0 END
+  ) AS value
+  FROM outputs
+  JOIN txs AS output_txs ON outputs.tx_id = output_txs.id
+  JOIN blocks AS output_blocks ON output_txs.block_id = output_blocks.id
+  LEFT JOIN inputs
+    JOIN txs AS input_txs ON inputs.tx_id = input_txs.id
+    JOIN blocks AS input_blocks ON input_txs.block_id = input_blocks.id
+  ON outputs.id = inputs.output_id AND input_blocks.orphaned = false
+  WHERE
+    output_blocks.orphaned = false
+  GROUP BY
+outputs.address;
+```
+
+To explain the query: the balance of an address is a sum of all outputs, that don't have corresponding input (weren't spend). Both inputs and outputs should be just ignored if they come from an orphaned block.
+
+I was unable to find a similar query or a method to organize inputs/outputs, when using *canceling protocol*. If it exists, it would make *canceling protocol* a clear winner. Without it, *truncating protocol* can be better if the database might be used for querying UTXO set state.
+
+
+## rust-bitcoin-indexer
+
+[rust-bitocoind-indexer](https://github.com/dpc/rust-bitcoin-indexer) is my experiment in implementing a simple, but featureful and reliable Bitcoin Indexer.
+
+The core indexer is just a very tiny bit of glue between two parts: `Prefetcher` fetching blocks from the node, and `DataStore`, persisting the data inside them for later consumption.
+
+
+ ### Prefetcher & Rpc
+
+[`Prefetcher`](https://github.com/dpc/rust-bitcoin-indexer/blob/ee8400bd2a5710cac09912b05f0f5510c284937c/src/prefetcher.rs#L100) is the beginning of the indexing pipeline. It uses a thread-pool to rapidly query blocks (with a big look-ahead) and returns them as an [Iterator](https://github.com/dpc/rust-bitcoin-indexer/blob/ee8400bd2a5710cac09912b05f0f5510c284937c/src/prefetcher.rs#L287) yielding `RpcBlock` items using *truncating protocol*.
+
+`Prefetcher` takes an object implementing an [`Rpc` type](https://github.com/dpc/rust-bitcoin-indexer/blob/ee8400bd2a5710cac09912b05f0f5510c284937c/src/lib.rs#L22)
+
+
+```
+pub trait Rpc: Send + Sync {
+    type Data: Send;
+    type Id: Send + Eq + PartialEq + Display + Debug + Clone;
+    const RECOMMENDED_HEAD_RETRY_DELAY_MS: u64;
+
+    fn get_block_count(&self) -> Result<u64>;
+
+    fn get_block_id_by_height(&self, height: prelude::BlockHeight) -> Result<Option<Self::Id>>;
+
+    fn get_block_by_id(&self, hash: &Self::Id) -> Result<Option<(Self::Data, Self::Id)>>;
+}
+```
+
+I've found it to be the simplest and most straightforward interface to interact with a node, from a perspective of an indexer. All is needed is an ability to ask for the current chain height (`get_block_count`), query block id (block hash) at a given height, and then query block by an id.
+
+Both `Id` and the returned `Data` are parametrized over, so they can be arbitrary.
+
+`get_block_by_id` returns both data of the requested block, and `Id` to the previous block (as implemented in Bitcoin), so it's possible for the `Prefetcher` to [detect reorgs](https://github.com/dpc/rust-bitcoin-indexer/blob/8c2763fdc4b541f5ef90d1dc40b2925838cbd3d7/src/prefetcher.rs#L194). For each returned block, the Id is compared with the Id of a previously processed block, and if they are different it means, there was an reorg, and the `Indexer` resets work-pool and tries indexing again from height one less than the current one. If the reorg is deeper, this might repeat multiple times.
+
+`Prefetcher` logic [is tested using randomized property-testing test](https://github.com/dpc/rust-bitcoin-indexer/blob/8c2763fdc4b541f5ef90d1dc40b2925838cbd3d7/src/tests.rs#L224). It basically generates a random sequence of reorgs, and at the end compares the expected and actual state of the blockchain.
+
+#### Postgresql DataStore
+
+I picked Postgresql as a store for the indexed data. However, I'm trying to keep the design db-agnostic, and not relyo on any Postgresql-specific features.
+
+The whole `DataStore` is abstracted away behind a simple [`DataStore` trait/interface](https://github.com/dpc/rust-bitcoin-indexer/blob/8c2763fdc4b541f5ef90d1dc40b2925838cbd3d7/src/db.rs#L9).
+
+```
+pub trait DataStore {
+    // (...)
+
+    fn get_head_height(&mut self) -> Result<Option<BlockHeight>>;
+
+    fn get_hash_by_height(&mut self, height: BlockHeight) -> Result<Option<BlockHash>>;
+
+    fn insert(&mut self, info: crate::BlockCore) -> Result<()>;
+}
+```
+
+`get_head_heigh` and `get_hash_by_height` are called on start, to known at which height the `Prefetcher` should start fetching for blocks. Afterward, all blocks returned by `Prefetcher` are passed to `DataStore::insert`.
+
+Inside the [`Polstgresql` struct implementing `DataStore` trait](https://github.com/dpc/rust-bitcoin-indexer/blob/master/src/db/pg.rs#L959), blocks are gathered in batches, parsed to an internal db format, and fired to a thread-pool that inserts them into a DB.
+
+A lot of database code (and complexity) is dedicated to optimizing insertion performance.  While in normal operation Bitcoin produces a relatively tiny amount of data every 10 minutes, the problem lies in having to index 10 years of Bitcoin history. Naive implementation turned out to be too slow to be practical. Initial indexing would take a week or even more to complete. Current implementation takes around 12 hours on my desktop. I won't be getting into details of [performance optimizations listed in the README file](https://github.com/dpc/rust-bitcoin-indexer#optimize-db-performance-for-massive-amount-of-inserts).
+
+Database structure can be found in the [db initialization file](https://github.com/dpc/rust-bitcoin-indexer/blob/8c2763fdc4b541f5ef90d1dc40b2925838cbd3d7/src/db/pg/init_base.sql#L1). In short: 4 tables: `blocks`, `txs`, `outputs` and `inputs` are used to keep the blockchain data. Everything is normalized to simplify the write pipeline and optimize space used and the only mutable-data is the `blocks.orphaned` field. This organization of data comes at the cost of having to join everything all the way to the `blocks` table to filter-out all data from orphaned blocks. It doesn't seem to be a problem in practice, and I am able to write and execute many useful queries on a fully-indexed Bitcoin blockchain dataset.
+
+### Future plans
+
+I'd like to implement a mempool indexing, which I think should be a separate set of columns and entirely separate pipeline, that could even be running independently, on a different host. Transactions in the mempool behave differently, and data organization should be built around it.
+
+Also, I'd like to have an implementation of indexer API that would allow any downstream consumer traverse and process indexed data using *canceling protocol*. I'm thinking that every downstream consumer would keep a cursor to mark the position in Bitcoin history and using it to query for its continuation (updates). Each response would come with a new cursor position.  This would allow streaming blockchain history and updates using simple and flexible protocol, without Indexer keeping any state related to downstream consumers.
