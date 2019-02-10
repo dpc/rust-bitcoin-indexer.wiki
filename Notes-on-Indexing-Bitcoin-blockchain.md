@@ -12,14 +12,15 @@ Why is Indexing needed? In short: Most business systems interacting with a block
 
 A full node, like Bitcoin Core exposes a JSON-RPC interface, which allows querying for a state of the network, blocks, transactions, etc.
 
-While useful, a JSON-RPC interface quickly becomes insufficient. First, the node is mostly concerned with maintaining data necessary for handling network consensus and storing or processing anything else would be a "bloat". Because of this, the range of supported queries is narrow. There is also no event system - there's no way to register for a particularly interesting event and receive a callback when it happens. Also, most businesses have multiple customers, needs many, many addresses, performs many transactions and so on. Combined with a narrow set of queries supported, this quickly becomes too much for a node, or even a set of nodes to handle through JSON-RPC.
+While useful, a JSON-RPC interface quickly becomes insufficient. First, the node is mostly concerned with maintaining data necessary for handling network consensus and storing or processing anything else would be a "bloat". Because of this, the range of supported queries is narrow. There is often no practical event system - there's no way to register for a particularly interesting event and receive a callback when it happens. Whatever indices and event notifications  are available, they are typically designed for personal use scenario, while most businesses have multiple customers, needs many, many addresses, performs many transactions and so on. Whatever in-built: wallet, indexing or notification mechanisms are available, quickly fall short to service needs of a business user, in both performance, functionality.
 
 The idea behind Indexing is to periodically pull the latest data from the node, and throw it into a database and/or event system. This enables:
 
-* scaling,
+* control over all data format,
+* scaling according to business needs,
 * executing complex queries,
 * batch processing,
-* reacting to interesting events,
+* flexible and reliable processing of interesting events,
 
 which would otherwise be difficult or impossible.
 
