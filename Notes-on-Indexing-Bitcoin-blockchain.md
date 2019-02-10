@@ -129,7 +129,7 @@ The *truncating protocol* used as a way to store entries in a database fundament
 
 If the outputs (creation of unspent output) and inputs (spending an output) are stored as follows:
 
-```
+```sql
 CREATE TABLE IF NOT EXISTS outputs (
   id BIGSERIAL NOT NULL UNIQUE PRIMARY KEY,
   tx_id BIGINT NOT NULL,
