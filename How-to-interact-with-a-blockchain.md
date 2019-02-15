@@ -316,4 +316,4 @@ I'd like to implement a mempool indexing, which I think should be a separate set
 
 ## Summary
 
-I hope the information presented here will be useful for: people designing their own systems interacting with blockchains, potential users/developers of `rust-bitcoin-indexer` itself, or just casual readers trying to better understand nature of working with blockchains. I would be happy to hear from more people!
+I hope the information presented here will be useful for: people designing their own systems interacting with blockchains, potential users/developers of `rust-bitcoin-indexer` itself, or just casual readers trying to better understand nature of working with blockchains. Please share your feedback.
