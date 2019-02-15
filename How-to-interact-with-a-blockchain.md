@@ -9,7 +9,7 @@ or: *Notes on indexing blockchains*
     - [Complexity and errors](#complexity-and-errors)
   - [Two approaches to interacting with a blockchain](#two-approaches-to-interacting-with-a-blockchain)
     - [*Caching* indexing](#caching-indexing)
-  - [*Streaming* indexing](#streaming-indexing)
+    - [*Streaming* indexing](#streaming-indexing)
   - [Thinking about the nature of blockchain](#thinking-about-the-nature-of-blockchain)
   - [Blockchain is similar to a stack](#blockchain-is-similar-to-a-stack)
     - [Blockchain as an event stream](#blockchain-as-an-event-stream)
@@ -97,7 +97,7 @@ As this approach is not event based, it is quite difficult to gracefully handle 
 
 The final problem is, handling complex blockchain interactions. It is generally very limited or even impossible. Especially for blockchains supporting Turing-complete smart-contracts, not every blockchain event is easy to represent in a database form suitable for querying.
 
-## *Streaming* indexing
+### *Streaming* indexing
 
 This approach comes down to actively scanning blockchain data as it arrives, and reacting to interesting events as they are observed. Downstream systems can register what are they are interested in, and simply wait for notifications through callbacks, queues, websocket events, etc.
 
