@@ -30,9 +30,9 @@ or: *Notes on indexing blockchains*
 
 Abstract: I have ventured on the quest of discovering the best way to index a blockchain. Surprisingly little has been written about it, considering that it is a common task for any organization handling blockchain-based interactions. It seems that, it is an area dominated by in-house solutions, with very little knowledge sharing. In this post, I go over the problem, ideas, discoveries, and experiences. I also describe a Bitcoin Indexer implementation that I have worked on while researching the subject: [`rust-bitcoin-indexer`](https://github.com/dpc/rust-bitcoin-indexer).
 
-I expect the reader to be familiar with at least the basics of Bitcoin/blockchain-based systems.
+I expect the reader to be familiar with at least the basics of Bitcoin.
 
-Please note that this is not scientific research and only spare-time project. Feel free to contact me with comments: pointing out any mistakes and ideas for improvements.
+Please note that this is not scientific research and only a spare-time project. Feel free to contact me with comments: pointing out any mistakes and ideas for improvements.
 
 <!--more-->
 
@@ -42,7 +42,7 @@ Why is Indexing needed? In short: Most business systems interacting with a block
 
 A full node, like Bitcoin Core (aka `bitcoind`) exposes a JSON-RPC interface, which allows querying for a state of the network, blocks, transactions, etc.
 
-While useful, a JSON-RPC interface quickly becomes insufficient. First, the node is mostly concerned with maintaining data necessary for handling network consensus and storing or processing anything else would be a "bloat". Because of this, the range of supported queries is narrow. There is often no practical event system - there's no way to register for a particularly interesting event and receive a callback when it happens. Whatever indices and event notifications  are available, they are typically designed for personal use scenario, while most businesses have multiple customers, needs many, many addresses, performs many transactions and so on. Whatever in-built: wallet, indexing or notification mechanisms are available, quickly fall short to service needs of a business user, in both performance and functionality.
+While useful, a JSON-RPC interface quickly becomes insufficient. First, the node is mostly concerned with maintaining data necessary for handling network consensus and storing or processing anything else would be a "bloat". Because of this, the range of supported queries is narrow. There is often no practical event system - there's no way to register for a particularly interesting event and receive a callback when it happens. Whatever indices and event notifications  are available, they are typically designed for a personal use scenario, while most businesses have multiple customers, need to manage multitudes of addresses, perform many transactions and so on. Whatever in-built wallet, indexing or notification mechanisms are available, quickly fall short to service needs of a business user, both in performance and functionality.
 
 The idea behind indexing is to periodically pull the latest data from the node, and throw it into a database and/or event system. This moves the weight of storing the data and answering queries from the node to more suitable place and potentially enables:
 
