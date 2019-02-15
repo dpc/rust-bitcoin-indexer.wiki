@@ -46,6 +46,26 @@ Main practical problems:
 * re-indexing historical data to include information that was not indexed before
 * fixing data that was indexed incorrectly
 
+## Two approaches of interacting with the blockchain
+
+Fundamentally, approach to interacting with the blockchain can be divided into two groups. I call them: *caching* and *streaming*, but they can be described using many adjectives. First one: caching, querying, poll, passive. The other: streaming, reactive, push, active.
+
+A real system/indexing can be a combination of both approaches.
+
+### *Caching* indexing
+
+I believe a *caching* approach is the most common one. The idea is to passively translate data from the node and dump it to a database, and then let other software/services/components query the database for anything of interest.
+
+The biggest advantage of this approach is its simplicity. Translating data returned from the node into database format, suitable for querying is relatively straightforward. There is little room for mistakes and programming errors.
+
+Another advantage is development simplicity. Databases are well understood and almost everyone: developers, devops, managers and even users are familiar with this mode of operation. Building APIs around querying a database and queries itself is a bread and butter of software engineering.
+
+Third advantage is robustness. Since every complex operation/query is recalculated from scratch, there is not many moving pieces to worry about. If the original data was wrong, it can be simply fixed. If the query was wrong, it can be rewritten. As soon as the problem is addressed, the system returns to normal operation.
+
+The main disadvantage is passiveness. With *caching* approach it is much harder to react to events on the blockchain. If the system is waiting for the incoming transactions, it will have to continuously poll for updates using the same query. What if the system is monitoring millions of addresses? The cost is latency and load on the database.
+
+Because of the load, it often has to be supplemented with fair amount of caching in different layers, and/or scaling the database to handle growing load on the database. Both of them increase complexity, canceling out part of the above advantages.
+
 ## Thinking about the nature of blockchain
 
 ## Blockchain is similar to a stack
