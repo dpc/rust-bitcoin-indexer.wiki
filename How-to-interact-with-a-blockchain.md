@@ -113,9 +113,9 @@ The main disadvantage is complexity and fragility. There are a lot of moving pie
 
 Evolving a system using this approach can be more difficult, too. Not only does it have to be done more carefully, because of general lesser robustness to mistakes, but the whole process is more complex and less familiar. What was basically a common database schema/API migration process in the *caching* approach, turns into evolving a microservice or microservice-like event-based system.
 
-## Thinking about the nature of blockchain
+## Random thoughts about the blockchain
 
-### Blockchain as a stack
+### Stack of blocks
 
 When explaining blockchain to newcomers, quite often it is compared to a linked list, because each new block contains hash the previous one, linking the whole blockchain, just like in the linked list data structure, each node contains a reference to the previous one.
 
@@ -128,7 +128,7 @@ A blockchain can be thought as a stack, with two operations:
 
 There's no `pop` on the blockchain - blockchain can only grow. But the last `N` elements can be replaced.
 
-### Blockchain as an event stream
+### Stream of events
 
 One idea that I have started with was that a blockchain can be thought of as a stream of "block events": the first event is a genesis block, then each even can be either adding a new block (`push`), or replacing previous ones (`replace`)
 
