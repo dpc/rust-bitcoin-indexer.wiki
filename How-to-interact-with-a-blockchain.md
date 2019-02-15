@@ -49,7 +49,7 @@ Main practical problems:
 * re-indexing historical data to include information that was not indexed before
 * fixing data that was indexed incorrectly
 
-## Two approaches of interacting with the blockchain
+## Two approaches to interacting with a blockchain
 
 Fundamentally, approach to interacting with the blockchain can be divided into two groups. I call them: *caching* and *streaming*, but they can be described using many adjectives. First one: caching, querying, poll, passive. The other: streaming, reactive, push, active.
 
