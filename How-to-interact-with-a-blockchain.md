@@ -19,10 +19,12 @@ or: *Notes on indexing blockchains*
       - [In communication](#in-communication)
       - [In the DB](#in-the-db)
   - [rust-bitcoin-indexer](#rust-bitcoin-indexer)
+    - [Prefetcher & Rpc](#prefetcher--rpc)
     - [Postgresql DataStore](#postgresql-datastore)
     - [Event streaming support](#event-streaming-support)
     - [Future plans](#future-plans)
   - [Summary](#summary)
+
 
 
 
