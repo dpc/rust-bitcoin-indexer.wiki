@@ -14,7 +14,7 @@ A full node, like Bitcoin Core exposes a JSON-RPC interface, which allows queryi
 
 While useful, a JSON-RPC interface quickly becomes insufficient. First, the node is mostly concerned with maintaining data necessary for handling network consensus and storing or processing anything else would be a "bloat". Because of this, the range of supported queries is narrow. There is often no practical event system - there's no way to register for a particularly interesting event and receive a callback when it happens. Whatever indices and event notifications  are available, they are typically designed for personal use scenario, while most businesses have multiple customers, needs many, many addresses, performs many transactions and so on. Whatever in-built: wallet, indexing or notification mechanisms are available, quickly fall short to service needs of a business user, in both performance and functionality.
 
-The idea behind Indexing is to periodically pull the latest data from the node, and throw it into a database and/or event system. This enables:
+The idea behind indexing is to periodically pull the latest data from the node, and throw it into a database and/or event system. This moves the weight of storing the data and answering queries from the node to more suitable place and enables:
 
 * control over all data format,
 * scaling according to business needs,
