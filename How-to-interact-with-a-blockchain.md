@@ -115,7 +115,7 @@ Evolving a system using this approach can be more difficult, too. Not only does 
 
 ## Thinking about the nature of blockchain
 
-## Blockchain as a stack
+### Blockchain as a stack
 
 When explaining blockchain to newcomers, quite often it is compared to a linked list, because each new block contains hash the previous one, linking the whole blockchain, just like in the linked list data structure, each node contains a reference to the previous one.
 
@@ -128,7 +128,7 @@ A blockchain can be thought as a stack, with two operations:
 
 There's no `pop` on the blockchain - blockchain can only grow. But the last `N` elements can be replaced.
 
-## Blockchain as an event stream
+### Blockchain as an event stream
 
 One idea that I have started with was that a blockchain can be thought of as a stream of "block events": the first event is a genesis block, then each even can be either adding a new block (`push`), or replacing previous ones (`replace`)
 
@@ -148,7 +148,7 @@ A single Block Event can be usually represented as a tuple of `(block height, bl
 
 I have found two alternative ways to actually encode a stream of "block events". I have named them: *truncating protocol* and *canceling protocol*.
 
-### Truncating protocol
+#### Truncating protocol
 
 The following is the sequence of block heights that is an example of "truncating protocol":
 
@@ -160,7 +160,7 @@ Can you see where exactly reorgs occurred? After 5th block, there was 3-blocks d
 
 I named this a *truncating* protocol because if one was to store the blockchain state in array/vector, representing blockchain, any time a block event is received the array is to be truncated to the length equal to the height of the block. In other words: any time a block event height is lower than previously recorded, the blocks with higher or equal height are canceled.
 
-### Canceling protocol
+#### Canceling protocol
 
 The same sequence of reorgs from the previous section can be encoded as follows:
 
@@ -170,11 +170,11 @@ The same sequence of reorgs from the previous section can be encoded as follows:
 
 In this protocol, each element of the sequence maps closely to a `push` and `pop` operations from a stack. If the height is equal to the height of top element on the stack, this block is *canceled* (hence the name) and should be `pop`ed from the stack. Any time it is equal to the one of top element increased by 1, the new block is extending the blockchain should be `push`ed on the stack.
 
-### Comparing *canceling* and *truncating* protocols
+#### Comparing *canceling* and *truncating* protocols
 
 These two protocols can be employed in different situations. One application is storing blockchain as a ledger in a database. Another one is communication between two parts of the system: sender and receiver, where received are following events send by the sender.
 
-#### In communication
+##### In communication
 
 In communication, the *truncating protocol* is generally more convenient for the sender, and more demanding for the receiver. The *canceling protocol* is the opposite: more difficult for the sender, but easier for the receiver.
 
@@ -186,7 +186,7 @@ In *canceling protocol* the situation is the opposite: during reorg, it is the s
 
 Because of this asymmetry, I believe it is better to use *truncating protocol* when the events are streamed towards persistent storage (DB) and *canceling protocol* when events are streamed from the persistent storage, towards more reactive and limited parts of the pipeline.
 
-#### In the DB
+##### In the DB
 
 When storing the block data in some form of a database, it would be great to utilize the kind-of-immutable, append-only nature of blockchains to its full potential. Using exclusively read and append-only operations can enable performance increase (eg. by utilizing append-only DB), easier backups and generally easier mental model.
 
