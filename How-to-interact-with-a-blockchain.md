@@ -57,7 +57,7 @@ and other functionality which would otherwise be difficult or impossible to achi
 
 ### Eventual consistency
 
-The core problem with Indexing is that it is **almost** like a ledger. Almost, because the latest history is not final. At least on Bitcoin-like blockchains, one or more last blocks can get orphaned (discarded) during a reorganization (also called simply a "reorg") because of alternative recent history (a fork in the chain) accumulating more PoW. Previously orphaned blocks can potentially become current again, theoretically even multiple times. While reorganizations are not common, short reorgs happen on a daily basis, and in some rare circumstances reorgs can be evenhundreds of blocks deep.
+The core problem with Indexing is that it is **almost** like a ledger. Almost, because the latest history is not final. At least on Bitcoin-like blockchains, one or more last blocks can get stale (discarded) during a reorganization (also called simply a "reorg") because of an alternative recent history (a fork in the chain) accumulating more PoW. Previously stale blocks could potentially become current again, theoretically even multiple times. While reorganizations are not common, short reorgs happen on a daily basis, and in some rare circumstances reorgs can be even hundreds of blocks deep.
 
 In short: Unlike eg. traditional financial systems, event history on a blockchain is not immediately final. That's the reason for "waiting for N confirmations".
 
