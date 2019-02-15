@@ -117,13 +117,13 @@ Evolving a system using this approach can be more difficult, too. Not only does 
 
 ### Stack of blocks
 
-When explaining blockchain to newcomers, quite often it is compared to a linked list, because each new block contains hash the previous one, linking the whole blockchain, just like in the linked list data structure, each node contains a reference to the previous one.
+When explaining blockchain to newcomers, quite often it is compared to a linked list, because each new block contains the hash of the previous one.
 
-While this is one way to look at it, I think blockchain are more useful to be looked at as a [stack](https://en.wikipedia.org/wiki/Stack_(abstract_data_type)). In stacks, all the action happens on the top of them. Only two operations are supported: `pop` and push`. Each `push` buries the previous elements deeper and deeper.
+While this is one way to look at it, I think blockchain are more useful to be looked at as a [stack](https://en.wikipedia.org/wiki/Stack_(abstract_data_type)). In stacks, all the action happens on the top of them. Only two operations are supported: `pop` and `push`. Each `push` buries the previous elements deeper and deeper.
 
 A blockchain can be thought as a stack, with two operations:
 
-* `push` - just like on normal Stack
+* `push` - just like on normal stack
 * `replace` - replacing N last elements with different ones; which can be implemented as a combination of N `pop` and N `push` operations on a stack.
 
 There's no `pop` on the blockchain - blockchain can only grow. But the last `N` elements can be replaced.
