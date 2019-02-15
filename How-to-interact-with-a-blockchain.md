@@ -20,7 +20,10 @@ or: *Notes on indexing blockchains*
       - [In the DB](#in-the-db)
   - [rust-bitcoin-indexer](#rust-bitcoin-indexer)
       - [Postgresql DataStore](#postgresql-datastore)
+  - [Event streaming support](#event-streaming-support)
     - [Future plans](#future-plans)
+  - [Summary](#summary)
+
 
 Abstract: I've ventured on the quest of discovering the best way to Index a blockchain. Surprisingly little has been written about it, considering that it's a common task for any organization handling blockchain-based interactions. It seems that, it's an area dominated by in-house built solutions, with very little knowledge sharing. In this post, I go over the problem, ideas, discoveries, and experiences. I also describe a Bitcoin Indexer implementation that I've worked on while researching the subject: [`rust-bitcoin-indexer`](https://github.com/dpc/rust-bitcoin-indexer).
 
