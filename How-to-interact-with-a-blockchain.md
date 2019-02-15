@@ -61,17 +61,17 @@ The core problem with Indexing is that it is **almost** like a ledger. Almost, b
 
 In short: Unlike eg. traditional financial systems, event history on a blockchain is not immediately final. That's the reason for "waiting for N confirmations".
 
-Making indexing, APIs and systems around blockchain handle even deep reorgs correctly 100% of the time is quite challenging.  
+Allowing indexing, APIs and systems around blockchain to support even deep reorgs correctly 100% of the time is quite challenging.  
 
 ### Performance
 
-Blockchains consist of the ever-growing whole history of every event that happened on the blockchain. For Bitcoin, this means around 250GB after 10 years. Some blockchains grow slower, some much faster. One way or another indexing must be able to keep up. In particular, if the blockchain is indexed from the start, for the first time, it is going to take quite a bit of time. While this might be a one-time event, it is much more practical if it is a matter of hours and not weeks.
+Blockchains consist of the ever-growing whole history of every event that happened on the blockchain. For Bitcoin, this means around 190GB after 10 years. Some blockchains grow slower, some much faster. One way or another indexing must be able to keep up. In particular, if the blockchain is indexed from the start, for the first time, it is going to take quite a bit of time. While this might be a one-time event, it is much more practical if it is a matter of hours and not weeks.
 
 ### Complexity and errors
 
-Especially for blockchains supporting smart-contracts, the number of classes of events that can happen on the blockchain and be of interest for the user is endless and ever-growing. New contracts (or types of contracts!) are created, Hard Forks are introduced to change rules and data formats and so on.
+Especially for blockchains supporting smart-contracts, the number of classes of events that can happen on the blockchain and be of interest to the user is endless and ever-growing. New contracts (or types of contracts!) are created, Hard Forks are introduced to change rules and data formats and so on.
 
-Main practical problems:
+Main challenges in practice are:
 
 * re-indexing historical data to include information that was not indexed before
 * fixing data that was indexed incorrectly
@@ -94,9 +94,9 @@ Third advantage is robustness. Since every complex operation/query is recalculat
 
 The main disadvantage is passiveness. With *caching* approach it is much harder to react to events on the blockchain. If the system is waiting for the incoming transactions, it will have to continuously poll for updates using the same query. What if the system is monitoring millions of addresses? The cost is latency and load on the database.
 
-Because of the load, it often has to be supplemented with fair amount of caching in different layers, and/or scaling the database to handle growing load on the database. Both of them increase complexity, canceling out part of the above advantages.
+Because of the load, it often has to be supplemented with fair amount of caching in different layers, and/or scaling the database to handle growing load on the database. Both increase complexity, canceling out part of the above advantages.
 
-As this approach is not event based, it is quite difficult to gracefully handle reorgs in it, other than just updating the data in the database, to represent the current blockchain state. For any downstream consumers this means possible sudden changes in the upstream state, without any warning or notification. For some applications this is OK, for some it might be a problem.
+As this approach is not event based, it is quite difficult to gracefully handle reorgs in it, other than just updating the data in the database, to represent the current blockchain state. For any downstream consumers this means possible sudden changes in the upstream state, without any warning or notification. For some applications this is acceptable, for some it might be a problem.
 
 The final problem is, handling complex blockchain interactions. It is generally very limited or even impossible. Especially for blockchains supporting Turing-complete smart-contracts, not every blockchain event is easy to represent in a database form suitable for querying.
 
