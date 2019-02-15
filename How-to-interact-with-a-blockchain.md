@@ -19,8 +19,8 @@ or: *Notes on indexing blockchains*
       - [In communication](#in-communication)
       - [In the DB](#in-the-db)
   - [rust-bitcoin-indexer](#rust-bitcoin-indexer)
-      - [Postgresql DataStore](#postgresql-datastore)
-  - [Event streaming support](#event-streaming-support)
+    - [Postgresql DataStore](#postgresql-datastore)
+    - [Event streaming support](#event-streaming-support)
     - [Future plans](#future-plans)
   - [Summary](#summary)
 
@@ -245,7 +245,7 @@ A lot of thought was put into making the database format usable for both: *cachi
 Note that design and implementation of `rust-bitocoin-indexer` are probably going to evolve, and I've used permalinks to link to parts at the time I was writing about them.
 
 
- ### Prefetcher & Rpc
+### Prefetcher & Rpc
 
 [`Prefetcher`](https://github.com/dpc/rust-bitcoin-indexer/blob/ee8400bd2a5710cac09912b05f0f5510c284937c/src/prefetcher.rs#L100) is the beginning of the indexing pipeline. It uses a thread-pool to rapidly query blocks (with a big look-ahead) and returns them as an [Iterator](https://github.com/dpc/rust-bitcoin-indexer/blob/ee8400bd2a5710cac09912b05f0f5510c284937c/src/prefetcher.rs#L287) yielding `RpcBlock` items using *truncating protocol*.
 
@@ -274,7 +274,7 @@ Both `Id` and the returned `Data` are parametrized over, so they can be arbitrar
 
 `Prefetcher` logic [is tested using randomized property-testing test](https://github.com/dpc/rust-bitcoin-indexer/blob/8c2763fdc4b541f5ef90d1dc40b2925838cbd3d7/src/tests.rs#L224). It basically generates a random sequence of reorgs, and at the end compares the expected and actual state of the blockchain.
 
-#### Postgresql DataStore
+### Postgresql DataStore
 
 I picked Postgresql as a store for the indexed data. However, I'm trying to keep the design db-agnostic, and not rely on any Postgresql-specific features.
 
@@ -304,7 +304,7 @@ Database structure can be found in the [db initialization file](https://github.c
 
 This database organization could be relatively easily changed, to achieve different trade-off. Right now, I believe that it's much more important for the data organization to support efficient event-based (streaming) APIs. This will eliminate the need for querying database for no reason by the downstream systems, making read performance less of an issue.
 
-## Event streaming support
+### Event streaming support
 
 I'd like to implement both a REST API and a library for downstream services, allowing reliable, easy and efficient tracking of updates in the database itself.
 
