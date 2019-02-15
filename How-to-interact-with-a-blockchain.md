@@ -11,8 +11,8 @@ or: *Notes on indexing blockchains*
     - [*Caching* indexing](#caching-indexing)
     - [*Streaming* indexing](#streaming-indexing)
   - [Thinking about the nature of blockchain](#thinking-about-the-nature-of-blockchain)
-  - [Blockchain is similar to a stack](#blockchain-is-similar-to-a-stack)
-    - [Blockchain as an event stream](#blockchain-as-an-event-stream)
+  - [Blockchain as a stack](#blockchain-as-a-stack)
+  - [Blockchain as an event stream](#blockchain-as-an-event-stream)
     - [Truncating protocol](#truncating-protocol)
     - [Canceling protocol](#canceling-protocol)
     - [Comparing *canceling* and *truncating* protocols](#comparing-canceling-and-truncating-protocols)
@@ -23,6 +23,7 @@ or: *Notes on indexing blockchains*
   - [Event streaming support](#event-streaming-support)
     - [Future plans](#future-plans)
   - [Summary](#summary)
+
 
 
 Abstract: I've ventured on the quest of discovering the best way to Index a blockchain. Surprisingly little has been written about it, considering that it's a common task for any organization handling blockchain-based interactions. It seems that, it's an area dominated by in-house built solutions, with very little knowledge sharing. In this post, I go over the problem, ideas, discoveries, and experiences. I also describe a Bitcoin Indexer implementation that I've worked on while researching the subject: [`rust-bitcoin-indexer`](https://github.com/dpc/rust-bitcoin-indexer).
