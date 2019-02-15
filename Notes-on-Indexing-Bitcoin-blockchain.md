@@ -27,11 +27,11 @@ and other functionality which would otherwise be difficult or impossible to achi
 
 ### Eventual consistency
 
-The core problem with Indexing is that it is **almost** like a ledger. Almost, because the latest history is not final. At least on Bitcoin-like blockchains, one or more last blocks can get orphaned (discarded) during reorg(-anization) because of alternative recent history (a fork in the chain) accumulating more PoW. On top of it, orphaned blocks can potentially become current again, theoretically even multiple times. While reorganizations are not common, short reorgs happen on a daily basis, and in some rare circumstances eg. on blockchains with lower mining power - they can span across hundreds of blocks.
+The core problem with Indexing is that it is **almost** like a ledger. Almost, because the latest history is not final. At least on Bitcoin-like blockchains, one or more last blocks can get orphaned (discarded) during a reorganization (also called simply a "reorg") because of alternative recent history (a fork in the chain) accumulating more PoW. Previously orphaned blocks can potentially become current again, theoretically even multiple times. While reorganizations are not common, short reorgs happen on a daily basis, and in some rare circumstances reorgs can be evenhundreds of blocks deep.
 
-In short: Unlike eg. traditional financial systems, event history on a blockchain is not entirely final, but eventual: especially the most recent one. That's the reason for having to "wait for N confirmations" that users often experience.
+In short: Unlike eg. traditional financial systems, event history on a blockchain is not immediately final. That's the reason for "waiting for N confirmations".
 
-This makes indexing and designing APIs and systems working with indexed data quite challenging to build so it works correctly 100% of the time, in all circumstances.  
+Making indexing, APIs and systems around blockchain handle even deep reorgs correctly 100% of the time is quite challenging.  
 
 ### Performance
 
