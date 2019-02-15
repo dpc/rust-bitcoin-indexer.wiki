@@ -28,7 +28,7 @@ or: *Notes on indexing blockchains*
 
 
 
-Abstract: I've ventured on the quest of discovering the best way to Index a blockchain. Surprisingly little has been written about it, considering that it's a common task for any organization handling blockchain-based interactions. It seems that, it's an area dominated by in-house built solutions, with very little knowledge sharing. In this post, I go over the problem, ideas, discoveries, and experiences. I also describe a Bitcoin Indexer implementation that I've worked on while researching the subject: [`rust-bitcoin-indexer`](https://github.com/dpc/rust-bitcoin-indexer).
+Abstract: I have ventured on the quest of discovering the best way to index a blockchain. Surprisingly little has been written about it, considering that it is a common task for any organization handling blockchain-based interactions. It seems that, it is an area dominated by in-house solutions, with very little knowledge sharing. In this post, I go over the problem, ideas, discoveries, and experiences. I also describe a Bitcoin Indexer implementation that I have worked on while researching the subject: [`rust-bitcoin-indexer`](https://github.com/dpc/rust-bitcoin-indexer).
 
 I expect the reader to be familiar with at least the basics of Bitcoin/blockchain-based systems.
 
@@ -65,7 +65,7 @@ Making indexing, APIs and systems around blockchain handle even deep reorgs corr
 
 ### Performance
 
-Blockchains consist of the ever-growing whole history of every event that happened on the blockchain. For Bitcoin, this means around 250GB after 10 years. Some blockchains grow slower, some much faster. One way or another indexing must be able to keep up. In particular, if the blockchain is indexed from the start, for the first time, it's going to take quite a bit of time. While this might be a one-time event, it's much more practical if it's a matter of hours and not weeks.
+Blockchains consist of the ever-growing whole history of every event that happened on the blockchain. For Bitcoin, this means around 250GB after 10 years. Some blockchains grow slower, some much faster. One way or another indexing must be able to keep up. In particular, if the blockchain is indexed from the start, for the first time, it is going to take quite a bit of time. While this might be a one-time event, it is much more practical if it is a matter of hours and not weeks.
 
 ### Complexity and errors
 
@@ -130,11 +130,11 @@ There's no `pop` on the blockchain - blockchain can only grow. But the last `N` 
 
 ## Blockchain as an event stream
 
-One idea that I've started with was that a blockchain can be thought of as a stream of "block events": the first event is a genesis block, then each even can be either adding a new block (`push`), or replacing previous ones (`replace`)
+One idea that I have started with was that a blockchain can be thought of as a stream of "block events": the first event is a genesis block, then each even can be either adding a new block (`push`), or replacing previous ones (`replace`)
 
 This is a very convenient way to think about it. It maps nicely in a lot of software architecture patterns: iterators, message passing, event sourcing, etc.
 
-I've found that Indexer can be designed as a pipeline processing block events:
+I have found that Indexer can be designed as a pipeline processing block events:
 
 ```
 Full node -> Fetcher -> DB -> API -> rest of the system -> potentially chained -> many times
@@ -146,7 +146,7 @@ In such an architecture any time a change happens on the blockchain, it propagat
 
 A single Block Event can be usually represented as a tuple of `(block height, block id/hash, some arbitrary data)`. The block data typically contains block content in some form.
 
-I've found two alternative ways to actually encode a stream of "block events". I've named them: *truncating protocol* and *canceling protocol*.
+I have found two alternative ways to actually encode a stream of "block events". I have named them: *truncating protocol* and *canceling protocol*.
 
 ### Truncating protocol
 
@@ -182,17 +182,17 @@ To make it more concrete: imagine that we have two parts of the system: sender, 
 
 In *truncating protocol" the sender does not have to maintain any memory of previous blocks. It just generates new elements of the sequence as new blocks become available. When new block event extends the blockchain, the job the received is easy to: scan the block, potentially updating the balance. However, when reorg is signaled the receiver needs to undo whatever balance changes from the orphaned blocks. To do so it needs to either keep the history of previous blocks or be able to fetch them from somewhere.
 
-In *canceling protocol* the situation is the opposite: during reorg, it's the sender's job to send the content of each orphaned block to the receiver. So it has to be able to get them from somewhere: it's own or external store. The job of the receiver is always easy: the block content (extending or being canceled) is always available.
+In *canceling protocol* the situation is the opposite: during reorg, it is the sender's job to send the content of each orphaned block to the receiver. So it has to be able to get them from somewhere: it is own or external store. The job of the receiver is always easy: the block content (extending or being canceled) is always available.
 
-Because of this asymmetry, I believe it's better to use *truncating protocol* when the events are streamed towards persistent storage (DB) and *canceling protocol* when events are streamed from the persistent storage, towards more reactive and limited parts of the pipeline.
+Because of this asymmetry, I believe it is better to use *truncating protocol* when the events are streamed towards persistent storage (DB) and *canceling protocol* when events are streamed from the persistent storage, towards more reactive and limited parts of the pipeline.
 
 #### In the DB
 
 When storing the block data in some form of a database, it would be great to utilize the kind-of-immutable, append-only nature of blockchains to its full potential. Using exclusively read and append-only operations can enable performance increase (eg. by utilizing append-only DB), easier backups and generally easier mental model.
 
-For benefits of immutable, append-only storage the *canceling protocol* seems perfect. It's entirely append-only. Eg. when storing transactions (or rather: outputs in UTXO), the `value` of canceling record can be stored as negative, making aggregate operations like `SUM(value)` work without any changes.
+For benefits of immutable, append-only storage the *canceling protocol* seems perfect. It is entirely append-only. Eg. when storing transactions (or rather: outputs in UTXO), the `value` of canceling record can be stored as negative, making aggregate operations like `SUM(value)` work without any changes.
 
-The *truncating protocol* used as a way to store entries in a database fundamentally requires a mutation to mark orphaned blocks or deleting them completely. However, I've found it better at handling the UTXO set.
+The *truncating protocol* used as a way to store entries in a database fundamentally requires a mutation to mark orphaned blocks or deleting them completely. However, I have found it better at handling the UTXO set.
 
 If the outputs (creation of unspent output) and inputs (spending an output) are stored as follows:
 
@@ -212,7 +212,7 @@ CREATE TABLE IF NOT EXISTS inputs (
 );
 ```
 
-In *truncating protocol* it's possible to query eg. balance of the address by:
+In *truncating protocol* it is possible to query eg. balance of the address by:
 
 ```sql
 SELECT address, SUM(
@@ -242,9 +242,9 @@ I was unable to find a similar query or a method to organize inputs/outputs, whe
 
 The core indexer is just a very tiny bit of glue between two parts: `Prefetcher` fetching blocks from the node, and `DataStore`, persisting the data inside them for later consumption.
 
-A lot of thought was put into making the database format usable for both: *caching indexing* and *streaming indexing* approaches, that I've described before. 
+A lot of thought was put into making the database format usable for both: *caching indexing* and *streaming indexing* approaches, that I have described before. 
 
-Note that design and implementation of `rust-bitocoin-indexer` are probably going to evolve, and I've used permalinks to link to parts at the time I was writing about them.
+Note that design and implementation of `rust-bitocoin-indexer` are probably going to evolve, and I have used permalinks to link to parts at the time I was writing about them.
 
 
 ### Prefetcher & Rpc
@@ -268,11 +268,11 @@ pub trait Rpc: Send + Sync {
 }
 ```
 
-I've found it to be the simplest and most straightforward interface to interact with a node, from a perspective of an indexer. All is needed is an ability to ask for the current chain height (`get_block_count`), query block id (block hash) at a given height, and then query the block content by an id.
+I have found it to be the simplest and most straightforward interface to interact with a node, from a perspective of an indexer. All is needed is an ability to ask for the current chain height (`get_block_count`), query block id (block hash) at a given height, and then query the block content by an id.
 
 Both `Id` and the returned `Data` are parametrized over, so they can be arbitrary. It makes it easier to test, and potentially reuse for other blockchains.
 
-`get_block_by_id` returns both data of the requested block, and `Id` to the previous block (as implemented in Bitcoin), so it's possible for the `Prefetcher` to [detect reorgs](https://github.com/dpc/rust-bitcoin-indexer/blob/8c2763fdc4b541f5ef90d1dc40b2925838cbd3d7/src/prefetcher.rs#L194). For each returned block, the Id is compared with the Id of a previously processed block, and if they are different it means, there was an reorg, and the `Indexer` resets work-pool and tries indexing again from height one less than the current one. If the reorg is deeper, this might repeat multiple times.
+`get_block_by_id` returns both data of the requested block, and `Id` to the previous block (as implemented in Bitcoin), so it is possible for the `Prefetcher` to [detect reorgs](https://github.com/dpc/rust-bitcoin-indexer/blob/8c2763fdc4b541f5ef90d1dc40b2925838cbd3d7/src/prefetcher.rs#L194). For each returned block, the Id is compared with the Id of a previously processed block, and if they are different it means, there was an reorg, and the `Indexer` resets work-pool and tries indexing again from height one less than the current one. If the reorg is deeper, this might repeat multiple times.
 
 `Prefetcher` logic [is tested using randomized property-testing test](https://github.com/dpc/rust-bitcoin-indexer/blob/8c2763fdc4b541f5ef90d1dc40b2925838cbd3d7/src/tests.rs#L224). It basically generates a random sequence of reorgs, and at the end compares the expected and actual state of the blockchain.
 
@@ -304,7 +304,7 @@ Quite a bit of code (and thus complexity) and effort was dedicated to optimizing
 
 Database structure can be found in the [db initialization file](https://github.com/dpc/rust-bitcoin-indexer/blob/8c2763fdc4b541f5ef90d1dc40b2925838cbd3d7/src/db/pg/init_base.sql#L1). In short: 4 tables: `blocks`, `txs`, `outputs` and `inputs` are used to keep the blockchain data. Everything is normalized to simplify the write pipeline and optimize space used and the only mutable-data is the `blocks.orphaned` field. This organization of data comes at the cost of having to join everything all the way to the `blocks` table to filter-out all data from orphaned blocks. It doesn't seem to be a problem in practice, and I am able to write and execute many useful queries on a fully-indexed Bitcoin blockchain dataset.
 
-This database organization could be relatively easily changed, to achieve different trade-off. Right now, I believe that it's much more important for the data organization to support efficient event-based (streaming) APIs. This will eliminate the need for querying database for no reason by the downstream systems, making read performance less of an issue.
+This database organization could be relatively easily changed, to achieve different trade-off. Right now, I believe that it is much more important for the data organization to support efficient event-based (streaming) APIs. This will eliminate the need for querying database for no reason by the downstream systems, making read performance less of an issue.
 
 ### Event streaming support
 
