@@ -1,3 +1,6 @@
+or: **Notes on Indexing a blockchain**
+
+
 Abstract: I've ventured on the quest of discovering the best way to Index a blockchain. Surprisingly little has been written about it, considering that it's a common task for any organization handling blockchain-based assets. It seems that currently, it's an area dominated by in-house built solutions, with very little knowledge sharing. In this post, I go over the problem, my ideas, discoveries, and experiences. I then describe the implementation that I've worked on while researching the subject: [`rust-bitcoin-indexer`](https://github.com/dpc/rust-bitcoin-indexer).
 
 I expect the reader to be familiar with at least the basics of Bitcoin/blockchain-based systems.
