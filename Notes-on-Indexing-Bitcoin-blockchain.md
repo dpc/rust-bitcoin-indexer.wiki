@@ -66,6 +66,23 @@ The main disadvantage is passiveness. With *caching* approach it is much harder 
 
 Because of the load, it often has to be supplemented with fair amount of caching in different layers, and/or scaling the database to handle growing load on the database. Both of them increase complexity, canceling out part of the above advantages.
 
+As this approach is not event based, it is quite difficult to gracefully handle reorgs in it, other than just updating the data in the database, to represent the current blockchain state. For any downstream consumers this means possible sudden changes in the upstream state, without any warning or notification. For some applications this is OK, for some it might be a problem.
+
+The final problem is, handling complex blockchain interactions. It is generally very limited or even impossible. Especially for blockchains supporting Turing-complete smart-contracts, not every blockchain event is easy to represent in a database form suitable for querying.
+
+## *Streaming* indexing
+
+This approach comes down to actively scanning blockchain data as it arrives, and reacting to interesting events as they are observed. Downstream systems can register what are they are interested in, and simply wait for notifications through callbacks, queues, websocket events, etc.
+
+First major advantage of this approach is flexibility. Even the most complex blockchain interactions can be detected and handled with it. As everything is already event-based, handling reorgs is possible and 
+
+Second is scalability. With this approach it is generally unnecessary to poll, periodically issuing same query. Every block on the blockchain can be scaned once, triggering events and changes internally or in the downstream systems. This increases system througput and lowers latency. This is especially beneficial for systems with a lot of users, addresses, etc.: the amount of the work done by the system is related more with the amount of blockchain data, and less with size of the business data itself. The bigger the business system, the more appealing trade-off it is.
+
+
+The main disadvantage is complexity and fragility. There is a lot of moving pieces, and errors cascade to the downstream systems. If those systems are itself stateful there might retain the errors, even after their source was fixed upstream. 
+
+Evolving system using this approach can be more difficult, too. Not only it has to be done more carefully, because of general lesser robustness to mistakes, but the whole process is more complex and less familiar. What was basically a common database schema/API migration process in the *caching* approach, turns into evolving a microservice or microservice-like event-based system.
+
 ## Thinking about the nature of blockchain
 
 ## Blockchain is similar to a stack
