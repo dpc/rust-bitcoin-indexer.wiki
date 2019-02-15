@@ -136,9 +136,9 @@ Full node -> Fetcher -> DB -> API -> rest of the system -> potentially chained -
 
 *Full node* is the Bitcoin Core instance, *Fetcher* is component polling *Node* for updates. *DB* persists the content of the blocks for consumption and potentially exposes it via *API* to any bigger system. Variations of this pipeline are obviously possible.
 
-In such an architecture any time a change happens on the blockchain, it propagates through the pipeline through the pipeline.
+In such an architecture any time a change happens on the blockchain, it propagates through the pipeline.
 
-A single Block Event can be usually represented as a tuple of `(block height, block hash, some arbitrary data)`. The block data typically contains block content in some form.
+A single Block Event can be usually represented as a tuple of `(block height, block id/hash, some arbitrary data)`. The block data typically contains block content in some form.
 
 I've found two alternative ways to actually encode a stream of "block events". I've named them: *truncating protocol* and *canceling protocol*.
 
@@ -182,7 +182,7 @@ Because of this asymmetry, I believe it's better to use *truncating protocol* wh
 
 #### In the DB
 
-When storing the block data in some form of a database, it would be great to utilize the kind-of-immutable, kind-of-append-only nature of blockchains to its full potential. Using exclusively read and append-only operations can enable performance increase (eg. by utilizing append-only DB), easier backups and generally easier mental model.
+When storing the block data in some form of a database, it would be great to utilize the kind-of-immutable, append-only nature of blockchains to its full potential. Using exclusively read and append-only operations can enable performance increase (eg. by utilizing append-only DB), easier backups and generally easier mental model.
 
 For benefits of immutable, append-only storage the *canceling protocol* seems perfect. It's entirely append-only. Eg. when storing transactions (or rather: outputs in UTXO), the `value` of canceling record can be stored as negative, making aggregate operations like `SUM(value)` work without any changes.
 
@@ -232,9 +232,13 @@ I was unable to find a similar query or a method to organize inputs/outputs, whe
 
 ## rust-bitcoin-indexer
 
-[rust-bitocoind-indexer](https://github.com/dpc/rust-bitcoin-indexer) is my experiment in implementing a simple, but featureful and reliable Bitcoin Indexer.
+[rust-bitocoin-indexer](https://github.com/dpc/rust-bitcoin-indexer) is my experiment in implementing a simple, but featureful and reliable Bitcoin Indexer.
 
 The core indexer is just a very tiny bit of glue between two parts: `Prefetcher` fetching blocks from the node, and `DataStore`, persisting the data inside them for later consumption.
+
+A lot of thought was put into making the database format usable for both: *caching indexing* and *streaming indexing* approaches, that I've described before. 
+
+Note that design and implementation of `rust-bitocoin-indexer` are probably going to evolve, and I've used permalinks to link to parts at the time I was writing about them.
 
 
  ### Prefetcher & Rpc
@@ -258,9 +262,9 @@ pub trait Rpc: Send + Sync {
 }
 ```
 
-I've found it to be the simplest and most straightforward interface to interact with a node, from a perspective of an indexer. All is needed is an ability to ask for the current chain height (`get_block_count`), query block id (block hash) at a given height, and then query block by an id.
+I've found it to be the simplest and most straightforward interface to interact with a node, from a perspective of an indexer. All is needed is an ability to ask for the current chain height (`get_block_count`), query block id (block hash) at a given height, and then query the block content by an id.
 
-Both `Id` and the returned `Data` are parametrized over, so they can be arbitrary.
+Both `Id` and the returned `Data` are parametrized over, so they can be arbitrary. It makes it easier to test, and potentially reuse for other blockchains.
 
 `get_block_by_id` returns both data of the requested block, and `Id` to the previous block (as implemented in Bitcoin), so it's possible for the `Prefetcher` to [detect reorgs](https://github.com/dpc/rust-bitcoin-indexer/blob/8c2763fdc4b541f5ef90d1dc40b2925838cbd3d7/src/prefetcher.rs#L194). For each returned block, the Id is compared with the Id of a previously processed block, and if they are different it means, there was an reorg, and the `Indexer` resets work-pool and tries indexing again from height one less than the current one. If the reorg is deeper, this might repeat multiple times.
 
@@ -268,7 +272,7 @@ Both `Id` and the returned `Data` are parametrized over, so they can be arbitrar
 
 #### Postgresql DataStore
 
-I picked Postgresql as a store for the indexed data. However, I'm trying to keep the design db-agnostic, and not relyo on any Postgresql-specific features.
+I picked Postgresql as a store for the indexed data. However, I'm trying to keep the design db-agnostic, and not rely on any Postgresql-specific features.
 
 The whole `DataStore` is abstracted away behind a simple [`DataStore` trait/interface](https://github.com/dpc/rust-bitcoin-indexer/blob/8c2763fdc4b541f5ef90d1dc40b2925838cbd3d7/src/db.rs#L9).
 
@@ -284,16 +288,32 @@ pub trait DataStore {
 }
 ```
 
+This should allow extending the indexer to support any other form of database and/or event systems.
+
 `get_head_heigh` and `get_hash_by_height` are called on start, to known at which height the `Prefetcher` should start fetching for blocks. Afterward, all blocks returned by `Prefetcher` are passed to `DataStore::insert`.
 
 Inside the [`Polstgresql` struct implementing `DataStore` trait](https://github.com/dpc/rust-bitcoin-indexer/blob/master/src/db/pg.rs#L959), blocks are gathered in batches, parsed to an internal db format, and fired to a thread-pool that inserts them into a DB.
 
-A lot of database code (and complexity) is dedicated to optimizing insertion performance.  While in normal operation Bitcoin produces a relatively tiny amount of data every 10 minutes, the problem lies in having to index 10 years of Bitcoin history. Naive implementation turned out to be too slow to be practical. Initial indexing would take a week or even more to complete. Current implementation takes around 12 hours on my desktop. I won't be getting into details of [performance optimizations listed in the README file](https://github.com/dpc/rust-bitcoin-indexer#optimize-db-performance-for-massive-amount-of-inserts).
+Quite a bit of code (and thus complexity) and effort was dedicated to optimizing insertion performance.  While in normal operation Bitcoin produces a relatively tiny amount of data every 10 minutes, the problem lies in having to index 10 years of Bitcoin history. Naive implementation turned out to be too slow to be practical. Initial indexing would take a week or even more to complete. Current implementation takes around 12 hours to complete on my desktop. I won't be getting into details of [performance optimizations listed in the README file](https://github.com/dpc/rust-bitcoin-indexer#optimize-db-performance-for-massive-amount-of-inserts).
 
 Database structure can be found in the [db initialization file](https://github.com/dpc/rust-bitcoin-indexer/blob/8c2763fdc4b541f5ef90d1dc40b2925838cbd3d7/src/db/pg/init_base.sql#L1). In short: 4 tables: `blocks`, `txs`, `outputs` and `inputs` are used to keep the blockchain data. Everything is normalized to simplify the write pipeline and optimize space used and the only mutable-data is the `blocks.orphaned` field. This organization of data comes at the cost of having to join everything all the way to the `blocks` table to filter-out all data from orphaned blocks. It doesn't seem to be a problem in practice, and I am able to write and execute many useful queries on a fully-indexed Bitcoin blockchain dataset.
+
+This database organization could be relatively easily changed, to achieve different trade-off. Right now, I believe that it's much more important for the data organization to support efficient event-based (streaming) APIs. This will eliminate the need for querying database for no reason by the downstream systems, making read performance less of an issue.
+
+## Event streaming support
+
+I'd like to implement both a REST API and a library for downstream services, allowing reliable, easy and efficient tracking of updates in the database itself.
+
+The basic idea is as follow: each downstream system would maintain an opaque *cursor*, which basically corresponds to a position in the main indexer database itself. This allows periodically querying for updates since the last position. The indexer DB API would respond the with list of blocks using *canceling protocol*, and the new *cursor*. Downstream systems can then query new blocks (and data in them) using the list, and react to any interesting events.
+
+Some [early code adding event streaming support](https://github.com/dpc/rust-bitcoin-indexer/blob/2fcf44cfcf1971f07e9aad53fa475cddbdba9e68/src/db/pg.rs#L905) is ready, but it is still quite early.
+
+
 
 ### Future plans
 
 I'd like to implement a mempool indexing, which I think should be a separate set of columns and entirely separate pipeline, that could even be running independently, on a different host. Transactions in the mempool behave differently, and data organization should be built around it.
 
-Also, I'd like to have an implementation of indexer API that would allow any downstream consumer traverse and process indexed data using *canceling protocol*. I'm thinking that every downstream consumer would keep a cursor to mark the position in Bitcoin history and using it to query for its continuation (updates). Each response would come with a new cursor position.  This would allow streaming blockchain history and updates using simple and flexible protocol, without Indexer keeping any state related to downstream consumers.
+## Summary
+
+I hope the information presented here will be useful for: people designing their own systems interacting with blockchains, potential users/developers of `rust-bitcoin-indexer` itself, or just casual readers trying to better understand nature of working with blockchains. I would be happy to hear from more people!
