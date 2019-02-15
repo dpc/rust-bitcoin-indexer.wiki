@@ -112,7 +112,7 @@ Evolving system using this approach can be more difficult, too. Not only it has 
 
 ## Thinking about the nature of blockchain
 
-## Blockchain is similar to a stack
+## Blockchain as a stack
 
 When explaining blockchain to newcomers, quite often it is compared to a linked list, because each new block contains hash the previous one, linking the whole blockchain, just like in the linked list data structure, each node contains a reference to the previous one.
 
@@ -125,7 +125,7 @@ A blockchain can be thought as a stack, with two operations:
 
 There's no `pop` on the blockchain - blockchain can only grow. But the last `N` elements can be replaced.
 
-### Blockchain as an event stream
+## Blockchain as an event stream
 
 One idea that I've started with was that a blockchain can be thought of as a stream of "block events": the first event is a genesis block, then each even can be either adding a new block (`push`), or replacing previous ones (`replace`)
 
