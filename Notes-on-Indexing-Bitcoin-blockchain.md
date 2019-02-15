@@ -52,9 +52,9 @@ Main practical problems:
 
 When explaining blockchain to newcomers, quite often it is compared to a linked list, because each new block contains hash the previous one, linking the whole blockchain, just like in the linked list data structure, each node contains a reference to the previous one.
 
-While this is one way to look at it, I think blockchain are more useful to be looked at a stack. In stacks, all the action happens on the top of the stack. Only two operations are supported: `pop` and push`. Each `push` buries the previous elements deeper and deeper.
+While this is one way to look at it, I think blockchain are more useful to be looked at as a [stack](https://en.wikipedia.org/wiki/Stack_(abstract_data_type)). In stacks, all the action happens on the top of them. Only two operations are supported: `pop` and push`. Each `push` buries the previous elements deeper and deeper.
 
-A blockchain can be thought as a Stack, with two operations:
+A blockchain can be thought as a stack, with two operations:
 
 * `push` - just like on normal Stack
 * `replace` - replacing N last elements with different ones; which can be implemented as a combination of N `pop` and N `push` operations on a stack.
@@ -67,7 +67,7 @@ One idea that I've started with was that a blockchain can be thought of as a str
 
 This is a very convenient way to think about it. It maps nicely in a lot of software architecture patterns: iterators, message passing, event sourcing, etc.
 
-I've found that Indexer can be architected as a pipeline processing block events:
+I've found that Indexer can be designed as a pipeline processing block events:
 
 ```
 Full node -> Fetcher -> DB -> API -> rest of the system -> potentially chained -> many times
