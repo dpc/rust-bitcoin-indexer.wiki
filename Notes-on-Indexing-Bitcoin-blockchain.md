@@ -35,7 +35,7 @@ Making indexing, APIs and systems around blockchain handle even deep reorgs corr
 
 ### Performance
 
-Blockchains consist of the ever-growing whole history of every event that happened on the blockchain. For Bitcoin, this means around 250GB after 10 years. Some blockchains grow slower, some much faster. One way or another indexing must be able to keep up. On top of it, if the blockchain is indexed from the start, for the first time, it's going to take quite a bit of time. While this might be a one-time event, it's much more practical if it's a matter of hours and not weeks.
+Blockchains consist of the ever-growing whole history of every event that happened on the blockchain. For Bitcoin, this means around 250GB after 10 years. Some blockchains grow slower, some much faster. One way or another indexing must be able to keep up. In particular, if the blockchain is indexed from the start, for the first time, it's going to take quite a bit of time. While this might be a one-time event, it's much more practical if it's a matter of hours and not weeks.
 
 ### Complexity and errors
 
