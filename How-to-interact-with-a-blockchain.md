@@ -57,7 +57,7 @@ and other functionality which would otherwise be difficult or impossible to achi
 
 ### Eventual consistency
 
-The core problem with Indexing is that it is **almost** like a ledger. Almost, because the latest history is not final. At least on Bitcoin-like blockchains, one or more last blocks can get stale (discarded) during a reorganization (also called simply a "reorg") because of an alternative recent history (a fork in the chain) accumulating more PoW. Previously stale blocks could potentially become current again, theoretically even multiple times. While reorganizations are not common, short reorgs happen on a daily basis, and in some rare circumstances reorgs can be even hundreds of blocks deep.
+The core problem with Indexing is that it is **almost** like a ledger. Almost, because the latest history is not final. At least on Bitcoin-like blockchains, one or more last blocks can get extinct (a.k.a. orphaned, discarded, stale) during a reorganization (also called simply a "reorg") because of an alternative recent history (a fork in the chain) accumulating more PoW. Previously extinct blocks could potentially become live again, theoretically even multiple times. While reorganizations are not common, short reorgs happen on a daily basis, and in some rare circumstances reorgs can be even hundreds of blocks deep.
 
 In short: Unlike eg. traditional financial systems, event history on a blockchain is not immediately final. That's the reason for "waiting for N confirmations".
 
@@ -169,21 +169,21 @@ The same sequence of reorgs from the previous section can be encoded as follows:
 1, 2, 3, 4, 5, 5, 4, 3, 3, 4, 5, 6, 6, 5, 4, 4, 5, 6, 7, ...
 ```
 
-In this protocol, each element of the sequence maps closely to a `push` and `pop` operations from a stack. If the height is equal to the height of top element on the stack, this block is *canceled* (hence the name) and should be `pop`ped from the stack. Any time it is equal to the one of top element increased by 1, the new block is extending the blockchain should be `push`ed on the stack.
+In this protocol, each element of the sequence maps closely to a `push` and `pop` operations from a stack. If the height is equal to the height of top element on the stack, this block is *canceled* (hence the name) and should be popped from the stack. Any time it is equal to the one of top element increased by 1, the new block is extending the blockchain should be `push`ed on the stack.
 
 #### Comparing *canceling* and *truncating* protocols
 
-These two protocols can be employed in different situations. One application is storing blockchain as a ledger in a database. Another one is communication between two parts of the system: sender and receiver, where received are following events send by the sender.
+These two protocols can be employed in different situations. One application is storing the blockchain as a ledger in a database. Another is communication between two parts of the system: sender and receiver.
 
 ##### In communication
 
 In communication, the *truncating protocol* is generally more convenient for the sender, and more demanding for the receiver. The *canceling protocol* is the opposite: more difficult for the sender, but easier for the receiver.
 
-To make it more concrete: imagine that we have two parts of the system: sender, making block events available for a receiver. The receiver is responsible for calculating a balance for one address of its interest, by scanning each block event for updates.
+To make it more concrete: imagine that we have two parts of the system: a sender making block events available to a receiver. The receiver is responsible for calculating a balance for one address of its interest, by scanning each block event for updates.
 
-In *truncating protocol" the sender does not have to maintain any memory of previous blocks. It just generates new elements of the sequence as new blocks become available. When new block event extends the blockchain, the job the received is easy to: scan the block, potentially updating the balance. However, when reorg is signaled the receiver needs to undo whatever balance changes from the orphaned blocks. To do so it needs to either keep the history of previous blocks or be able to fetch them from somewhere.
+In the *truncating protocol" the sender does not have to maintain any memory of previous blocks. It just generates new elements of the sequence as new blocks become available. When a new block event extends the blockchain, the job the the receiver is easy: to scan the block, potentially updating its own state accordingly. However, when a reorg is signaled, the receiver needs to undo whatever balance changes from the extinct blocks. To do so, it needs to either keep the history of previous blocks or be able to fetch them from somewhere.
 
-In *canceling protocol* the situation is the opposite: during reorg, it is the sender's job to send the content of each orphaned block to the receiver. So it has to be able to get them from somewhere: it is own or external store. The job of the receiver is always easy: the block content (extending or being canceled) is always available.
+In the *canceling protocol*, the situation is the opposite: during reorg, it is the sender's job to send the content of each extinct block to the receiver. So it has to be able to get them from somewhere: it is own or external store. The job of the receiver is always easy: the block content (extending or being canceled) is always available.
 
 Because of this asymmetry, I believe it is better to use *truncating protocol* when the events are streamed towards persistent storage (DB) and *canceling protocol* when events are streamed from the persistent storage, towards more reactive and limited parts of the pipeline.
 
@@ -193,7 +193,7 @@ When storing the block data in some form of a database, it would be great to uti
 
 For benefits of immutable, append-only storage the *canceling protocol* seems perfect. It is entirely append-only. Eg. when storing transactions (or rather: outputs in UTXO), the `value` of canceling record can be stored as negative, making aggregate operations like `SUM(value)` work without any changes.
 
-The *truncating protocol* used as a way to store entries in a database fundamentally requires a mutation to mark orphaned blocks or deleting them completely. However, I have found it better at handling the UTXO set.
+The *truncating protocol* used as a way to store entries in a database fundamentally requires a mutation to mark extinct/orphaned blocks or deleting them completely. However, I have found it better at handling the UTXO set.
 
 If the outputs (creation of unspent output) and inputs (spending an output) are stored as follows:
 
@@ -232,7 +232,7 @@ SELECT address, SUM(
 outputs.address;
 ```
 
-To explain the query: the balance of an address is a sum of all outputs, that don't have corresponding input (weren't spend). Both inputs and outputs should be just ignored if they come from an orphaned block.
+To explain the query: the balance of an address is a sum of all outputs, that don't have corresponding input (weren't spend). Both inputs and outputs should be just ignored if they come from an extinct block.
 
 I was unable to find a similar query or a method to organize inputs/outputs, when using *canceling protocol*. If it exists, it would make *canceling protocol* a clear winner. Without it, *truncating protocol* can be better if the database might be used for querying UTXO set state.
 
