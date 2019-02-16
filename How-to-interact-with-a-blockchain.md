@@ -121,16 +121,17 @@ When explaining blockchain to newcomers, quite often it is compared to a linked 
 
 While this is one way to look at it, I think blockchain are more useful to be looked at as a [stack](https://en.wikipedia.org/wiki/Stack_(abstract_data_type)). In stacks, all the action happens on the top of them. Only two operations are supported: `pop` and `push`. Each `push` buries the previous elements deeper and deeper.
 
-A blockchain can be thought as a stack, with two operations:
+A blockchain can be thought as a stack, with only two operations:
 
 * `push` - just like on normal stack
 * `replace` - replacing N last elements with different ones; which can be implemented as a combination of N `pop` and N `push` operations on a stack.
 
-There's no `pop` on the blockchain - blockchain can only grow. But the last `N` elements can be replaced.
+Although the `pop` operation is internally still there, it is not available on its own. There is no standalone `pop` on the blockchain, because it can only grow.
 
 ### Stream of events
 
-One idea that I have started with was that a blockchain can be thought of as a stream of "block events": the first event is a genesis block, then each even can be either adding a new block (`push`), or replacing previous ones (`replace`)
+One idea that I have started with was that a blockchain can be thought about in terms of operations on a stack or rather previously described stack-like datastructure. It could be encoded as a stream of "block events": the first event pushes a genesis block, then each event thereafter can only be either adding a new block (`push`), or replacing previous ones (`replace`).
+
 
 This is a very convenient way to think about it. It maps nicely in a lot of software architecture patterns: iterators, message passing, event sourcing, etc.
 
