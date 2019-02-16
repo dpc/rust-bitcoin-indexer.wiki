@@ -135,17 +135,17 @@ One idea that I have started with was that a blockchain can be thought about in 
 
 This is a very convenient way to think about it. It maps nicely in a lot of software architecture patterns: iterators, message passing, event sourcing, etc.
 
-I have found that Indexer can be designed as a pipeline processing block events:
+I have found that an indexer can be designed as a pipeline processing block events:
 
 ```
-Full node -> Fetcher -> DB -> API -> rest of the system -> potentially chained -> many times
+Full node -> Fetcher -> DB -> API -> rest of the system -> potentially chained
 ```
 
 *Full node* is the Bitcoin Core instance, *Fetcher* is component polling *Node* for updates. *DB* persists the content of the blocks for consumption and potentially exposes it via *API* to any bigger system. Variations of this pipeline are obviously possible.
 
 In such an architecture any time a change happens on the blockchain, it propagates through the pipeline.
 
-A single Block Event can be usually represented as a tuple of `(block height, block id/hash, some arbitrary data)`. The block data typically contains block content in some form.
+A single Block Event is an atomic unit of change and can be usually represented as a tuple of `(block height, block id/hash, associated data)`. The block data typically contains block content in some form, typically all the transactions in the block.
 
 I have found two alternative ways to actually encode a stream of "block events". I have named them: *truncating protocol* and *canceling protocol*.
 
