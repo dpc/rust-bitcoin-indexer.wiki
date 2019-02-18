@@ -65,7 +65,7 @@ Allowing indexing, APIs and systems around blockchain to support even deep reorg
 
 ### Performance
 
-Blockchains consist of the ever-growing whole history of every event that happened on the blockchain. For Bitcoin, this means around 190GB after 10 years. Some blockchains grow slower, some much faster. One way or another indexing must be able to keep up. In particular, if the blockchain is indexed from the start, for the first time, it is going to take quite a bit of time. While this might be a one-time event, it is much more practical if it is a matter of hours and not weeks.
+Blockchains consist of the ever-growing whole history of every event that happened on the blockchain. For Bitcoin, this means around 190GB after 10 years. Some blockchains grow slower, some much faster. One way or another, indexing must be able to keep up. In particular, if the blockchain is indexed from the start, for the first time, it is going to take quite a bit of time. While this might be a one-time event, it is much more practical if it is a matter of hours and not weeks.
 
 ### Complexity and errors
 
@@ -109,7 +109,7 @@ First major advantage of this approach is flexibility. Even the most complex blo
 Second is scalability. With this approach it is generally unnecessary to poll by periodically issuing the same query. Every block on the blockchain can be scanned once, triggering events and changes internally or in the downstream systems. This increases system throughput and lowers latency. This is especially beneficial for systems with a lot of users, addresses, etc.: the amount of the work done by the system is related more  closely to the amount of blockchain data, and less to the size of the business data itself. The bigger the business system, the more appealing is this trade-off.
 
 
-The main disadvantage is complexity and fragility. There are a lot of moving pieces, and errors cascade to the downstream systems. If those systems are itself stateful there might retain the errors, even after their source was fixed upstream. 
+The main disadvantage is potential complexity and fragility. There are a lot of moving pieces, and errors cascade to the downstream systems. If those systems are itself stateful there might retain the errors, even after their source was fixed upstream. 
 
 Evolving a system using this approach can be more difficult, too. Not only does it have to be done more carefully, because of general lesser robustness to mistakes, but the whole process is more complex and less familiar. What was basically a common database schema/API migration process in the *caching* approach, turns into evolving a microservice or microservice-like event-based system.
 
@@ -124,7 +124,8 @@ While this is one way to look at it, I think blockchain are more useful to be lo
 A blockchain can be thought as a stack, with only two operations:
 
 * `push` - just like on normal stack
-* `replace` - replacing N last elements with different ones; which can be implemented as a combination of N `pop` and N `push` operations on a stack.
+* `replace` - replacing N last elements with different ones; which can be implemented as a combination of N `pop` and N `push` operations on a stack. This corresponds to a reorg, where the popped elements became extinct, replaced with the new ones.
+
 
 Although the `pop` operation is internally still there, it is not available on its own. There is no standalone `pop` on the blockchain, because it can only grow.
 
