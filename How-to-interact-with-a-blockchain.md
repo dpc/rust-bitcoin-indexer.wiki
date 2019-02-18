@@ -168,7 +168,7 @@ The same sequence of reorgs from the previous section can be encoded as follows:
 1, 2, 3, 4, 5, __5__, __4__, __3__, 3, 4, 5, 6, __6__, __5__, __4__, 4, 5, 6, 7, ...
 
 
-In this protocol, each element of the sequence maps closely to a `push` and `pop` operations from a stack. If the height is equal to the height of top element on the stack, this block is *canceled* (hence the name) and should be popped from the stack. Any time it is equal to the one of top element increased by 1, the new block is extending the blockchain should be `push`ed on the stack. This time, items canceling existing block has been underlined.
+In this protocol, each element of the sequence maps closely to a `push` and `pop` operations from a stack. If the height is equal to the height of top element on the stack, this block is *canceled* (hence the name) and should be popped from the stack. Any time it is equal to the one of top element increased by 1, the new block is extending the blockchain should be `push`ed on the stack. This time, items canceling existing block have been underlined.
 
 #### Comparing *canceling* and *truncating* protocols
 
