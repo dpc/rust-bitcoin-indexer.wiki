@@ -127,7 +127,7 @@ A blockchain can be thought as a stack, with only two operations:
 * `replace` - replacing N last elements with different ones; which can be implemented as a combination of N `pop` and N `push` operations on a stack. This corresponds to a reorg, where the popped elements became extinct, replaced with the new ones.
 
 
-Although the `pop` operation is internally still there, it is not available on its own. There is no standalone `pop` on the blockchain, because it can only grow.
+Although the `pop` operation is internally still there, it is not available on its own. There is no standalone `pop` on the blockchain, because it can only grow. This might be an important point when consistency is considered. A database should use atomic transactions to implemented `replace` operation, to avoid presenting an inconsistent state of the blockchain.
 
 ### Stream of events
 
@@ -154,11 +154,10 @@ I have found two alternative ways to actually encode a stream of "block events".
 
 The following is the sequence of block heights that is an example of "truncating protocol":
 
-```
-1, 2, 3, 4, 5, 3, 4, 5, 6, 4, 5, 6, 7, ...
-```
 
-Can you see where exactly reorgs occurred? After 5th block, there was 3-blocks deep reorg, replacing previous blocks at height 3, 4 and 5. After block at height 6, there was a reorg replacing blocks at height 4, 5 and 6.
+1, 2, 3, 4, 5, __3__, 4, 5, 6, __4__, 5, 6, 7, ...
+
+Can you see where exactly reorgs occurred? After 5th block, there was 3-blocks deep reorg, replacing previous blocks at height 3, 4 and 5. After block at height 6, there was a reorg replacing blocks at height 4, 5 and 6. Items initiating a reorg have been underlined for clarity.
 
 I named this a *truncating* protocol because if one was to store the blockchain state in array/vector, representing blockchain, any time a block event is received the array is to be truncated to the length equal to the height of the block. In other words: any time a block event height is lower than previously recorded, the blocks with higher or equal height are canceled.
 
@@ -166,11 +165,10 @@ I named this a *truncating* protocol because if one was to store the blockchain 
 
 The same sequence of reorgs from the previous section can be encoded as follows:
 
-```
-1, 2, 3, 4, 5, 5, 4, 3, 3, 4, 5, 6, 6, 5, 4, 4, 5, 6, 7, ...
-```
+1, 2, 3, 4, 5, __5__, __4__, __3__, 3, 4, 5, 6, __6__, __5__, __4__, 4, 5, 6, 7, ...
 
-In this protocol, each element of the sequence maps closely to a `push` and `pop` operations from a stack. If the height is equal to the height of top element on the stack, this block is *canceled* (hence the name) and should be popped from the stack. Any time it is equal to the one of top element increased by 1, the new block is extending the blockchain should be `push`ed on the stack.
+
+In this protocol, each element of the sequence maps closely to a `push` and `pop` operations from a stack. If the height is equal to the height of top element on the stack, this block is *canceled* (hence the name) and should be popped from the stack. Any time it is equal to the one of top element increased by 1, the new block is extending the blockchain should be `push`ed on the stack. This time, items canceling existing block has been underlined.
 
 #### Comparing *canceling* and *truncating* protocols
 
