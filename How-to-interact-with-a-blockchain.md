@@ -184,7 +184,7 @@ In the *truncating protocol" the sender does not have to maintain any memory of 
 
 In the *canceling protocol*, the situation is the opposite: during a reorg, it is the sender's job to send the content of each extinct block to the receiver. So, it has to be able to get them from somewhere: its own or an external store. The job of the receiver is always easy: the block content (extending or being canceled) is always available.
 
-Because of this asymmetry, I believe it is better to use *truncating protocol* when the events are streamed towards persistent storage (DB) and *canceling protocol* when events are streamed from the persistent storage, towards more reactive and limited parts of the pipeline.
+Because of this asymmetry, I believe it is better to use the *truncating protocol* when the events are streamed towards persistent storage (DB) and the *canceling protocol* when events are streamed from the persistent storage, towards more reactive and limited parts of the pipeline.
 
 ##### In the DB
 
@@ -231,7 +231,7 @@ SELECT address, SUM(
 outputs.address;
 ```
 
-To explain the query: the balance of an address is a sum of all outputs, that don't have corresponding input (weren't spend). Both inputs and outputs should be just ignored if they come from an extinct block.
+To explain the query: the balance of an address is a sum of all outputs, that don't have corresponding input (were not spent). Both inputs and outputs should be just ignored if they come from an extinct block.
 
 I was unable to find a similar query or a method to organize inputs/outputs, when using *canceling protocol*. If it exists, it would make *canceling protocol* a clear winner. Without it, *truncating protocol* can be better if the database might be used for querying UTXO set state.
 
