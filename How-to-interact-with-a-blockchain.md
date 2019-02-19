@@ -177,7 +177,7 @@ These two protocols can be employed in different situations. One application is 
 
 ##### In communication
 
-In communication, the *truncating protocol* is generally more convenient for the sender, and more demanding for the receiver. The *canceling protocol* is the opposite: more difficult for the sender, but easier for the receiver.
+In communication, the *truncating protocol* is potentially more convenient for the sender, and more demanding for the receiver. The *canceling protocol* is the opposite: more difficult for the sender, but easier for the receiver. This is true for scenarios where the receivers only calculate some aggregates from the blocks and discard them afterwards.
 
 To make it more concrete: imagine that we have two parts of the system: a sender making block events available to a receiver. The receiver is responsible for calculating a balance for one address of its interest, by scanning each block event for updates.
 
