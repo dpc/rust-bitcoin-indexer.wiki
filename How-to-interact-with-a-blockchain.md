@@ -163,7 +163,7 @@ I named this a *truncating* protocol because if one was to store the blockchain 
 
 #### Canceling protocol
 
-The same sequence of reorgs from the previous section can be encoded as follows:
+The same sequence of reorgs from the previous section can be alternatively encoded as follows:
 
 1, 2, 3, 4, 5, __5__, __4__, __3__, 3, 4, 5, 6, __6__, __5__, __4__, 4, 5, 6, 7, ...
 
