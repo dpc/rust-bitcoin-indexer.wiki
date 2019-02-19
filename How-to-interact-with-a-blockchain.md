@@ -238,13 +238,13 @@ I was unable to find a similar query or a method to organize inputs/outputs, whe
 
 ## rust-bitcoin-indexer
 
-[rust-bitocoin-indexer](https://github.com/dpc/rust-bitcoin-indexer) is my experiment in implementing a simple, but featureful and reliable Bitcoin Indexer.
+[rust-bitcoin-indexer](https://github.com/dpc/rust-bitcoin-indexer) is my experiment in implementing a simple, but featureful and reliable Bitcoin Indexer.
 
 The core indexer is just a very tiny bit of glue between two parts: a `Prefetcher` fetching blocks from the node, and a `DataStore`, persisting the data inside them for later consumption.
 
 A lot of thought was put into making the database format usable for both the *caching indexing* and the *streaming indexing* approaches that I have described before. 
 
-Note that design and implementation of `rust-bitocoin-indexer` are probably going to evolve, and I have used permalinks to link to parts at the time I was writing about them.
+Note that design and implementation of `rust-bitcoin-indexer` are probably going to evolve, and I have used permalinks to link to parts at the time I was writing about them.
 
 
 ### Prefetcher & Rpc
