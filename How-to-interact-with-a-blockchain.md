@@ -297,7 +297,7 @@ pub trait DataStore {
 
 This should allow extending the indexer to support any other form of database and/or event systems.
 
-`get_head_heigh` and `get_hash_by_height` are called on start, to known at which height the `Prefetcher` should start fetching for blocks. Afterward, all blocks returned by `Prefetcher` are passed to `DataStore::insert`.
+`get_head_height` and `get_hash_by_height` are called on start, to known at which height the `Prefetcher` should start fetching for blocks. Afterward, all blocks returned by `Prefetcher` are passed to `DataStore::insert`.
 
 Inside the [`Polstgresql` struct implementing `DataStore` trait](https://github.com/dpc/rust-bitcoin-indexer/blob/master/src/db/pg.rs#L959), blocks are gathered in batches, parsed to an internal db format, and fired to a thread-pool that inserts them into a DB.
 
