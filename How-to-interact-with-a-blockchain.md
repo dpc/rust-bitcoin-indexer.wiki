@@ -158,7 +158,7 @@ The following is the sequence of block heights that is an example of "truncating
 
 1, 2, 3, 4, 5, __3__, 4, 5, 6, __4__, 5, 6, 7, ...
 
-Can you see where exactly reorgs occurred? After 5th block, there was 3-blocks deep reorg, replacing previous blocks at height 3, 4 and 5. After block at height 6, there was a reorg replacing blocks at height 4, 5 and 6. Items initiating a reorg have been underlined for clarity.
+Can you see where exactly reorgs occurred? After 5th block, there was 3-blocks deep reorg, replacing previous blocks at height 3, 4 and 5. After block at height 6, there was a reorg replacing blocks at height 4, 5 and 6. Items initiating a reorg have been marked for clarity.
 
 I named this a *truncating* protocol because if one was to store the blockchain state in array/vector, representing blockchain, any time a block event is received the array is to be truncated to the length equal to the height of the block. In other words: any time a block event height is lower than previously recorded, the blocks with higher or equal height are canceled.
 
@@ -169,7 +169,7 @@ The same sequence of reorgs from the previous section can be alternatively encod
 1, 2, 3, 4, 5, __5__, __4__, __3__, 3, 4, 5, 6, __6__, __5__, __4__, 4, 5, 6, 7, ...
 
 
-In this protocol, each element of the sequence maps closely to a `push` and `pop` operations from a stack. If the height is equal to the height of top element on the stack, this block is *canceled* (hence the name) and should be popped from the stack. Any time it is equal to the one of top element increased by 1, the new block is extending the blockchain should be `push`ed on the stack. This time, items canceling existing block have been underlined.
+In this protocol, each element of the sequence maps closely to a `push` and `pop` operations from a stack. If the height is equal to the height of top element on the stack, this block is *canceled* (hence the name) and should be popped from the stack. Any time it is equal to the one of top element increased by 1, the new block is extending the blockchain should be `push`ed on the stack. This time, items canceling existing block have been marked.
 
 #### Comparing *canceling* and *truncating* protocols
 
