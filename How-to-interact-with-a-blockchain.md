@@ -1,5 +1,7 @@
 or: *Notes on indexing blockchains*
 
+A copy of this article can be found on [my blog](https://write.as/dpc/rust-bitcoin-indexer-how-to-interact-with-a-blockchain).
+
 <!-- update with: https://imthenachoman.github.io/nGitHubTOC/ -->
 
   - [Introduction to Indexing](#introduction-to-indexing)
